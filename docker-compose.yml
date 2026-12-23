@@ -1,6 +1,0 @@
-# 選用：Qdrant 伺服器（使用時在 .env 設 QDRANT_URL=http://localhost:6333）
-services:
-  qdrant:
-    image: qdrant/qdrant
-    ports: ["6333:6333"]
-    volumes: ["./qdrant_server:/qdrant/storage"]
