@@ -3,7 +3,7 @@ import os
 
 from google.adk.models.lite_llm import LiteLlm
 
-# 本地 Ollama 模型；前綴必須是 ollama_chat/（不是 ollama/），工具呼叫才正常
+# 本地 Ollama 模型；前綴必須是 ollama_chat/（不是 ollama/），工具呼叫才正常。此模型僅供 Coordinator；三個專家見 configs/
 os.environ.setdefault("OLLAMA_API_BASE", "http://localhost:11434")
 MODEL = LiteLlm(
     model=os.getenv("ADK_MODEL", "ollama_chat/llama3.1:8b"),
@@ -13,7 +13,7 @@ HOST = os.getenv("AGENT_HOST", "localhost")
 
 PORTS = {
     "billing": int(os.getenv("BILLING_PORT", "8001")),
-    "order": int(os.getenv("ORDER_PORT", "8002")),
+    "appointment": int(os.getenv("APPOINTMENT_PORT", "8002")),
     "tech": int(os.getenv("TECH_PORT", "8003")),
     "coordinator": int(os.getenv("COORDINATOR_PORT", "8000")),
 }

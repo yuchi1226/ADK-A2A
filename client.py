@@ -1,7 +1,7 @@
 """測試客戶端：透過 A2A（RemoteA2aAgent）對 Coordinator（:8000）送出問題。
 
 用 ADK 自己的 RemoteA2aAgent 當客戶端，可避免直接依賴 a2a-sdk 的底層型別（各版本差異大）。
-用法：python client.py "我的訂單 ORD-5001 到哪了？"   （不帶參數 = 執行內建 4 個案例）
+用法：python client.py "我的掛號 APT-5001 是哪一天？"   （不帶參數 = 執行內建 7 個案例）
 """
 import asyncio
 import os
@@ -18,10 +18,13 @@ for _s in (sys.stdout, sys.stderr):  # Windows cp950 console safety
 CARD = os.getenv("COORDINATOR_CARD", "http://localhost:8000/.well-known/agent-card.json")
 
 CASES = [
-    "我的帳單 INV-1001 付款狀態是什麼？",                        # → billing
-    "訂單 ORD-5001 現在到哪了？",                                # → order
-    "我的藍牙喇叭一直連不上手機，怎麼辦？",                      # → tech
-    "訂單 ORD-5002 為什麼還沒出貨？另外它的帳單是否已付款？",   # → order + billing（跨 Agent）
+    "我的收據 INV-1001 繳費狀態是什麼？",                        # → billing
+    "掛號 APT-5001 是哪一天、哪個診間？",                        # → order
+    "健保卡插卡後讀不到，怎麼辦？",                              # → tech
+    "掛號 APT-5002 為什麼還沒確認？另外費用繳了沒？",            # → order + billing（跨 Agent）
+    "門診時醫院應該怎麼保護病人隱私？",                          # → order（隱私）
+    "電子病歷系統需要哪些資訊安全措施？",                        # → tech（安全）
+    "我可以向醫院申請病歷複製本嗎？依據是哪一條？",              # → billing（合規）
 ]
 
 

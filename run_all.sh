@@ -12,7 +12,7 @@ start() { # module port
   pids+=($!); echo "started $1 on :$2 (pid $!)"
 }
 start billing_agent.agent 8001
-start order_agent.agent 8002
+start appointment_agent.agent 8002
 start tech_support_agent.agent 8003
 sleep 2
 start coordinator_agent.agent 8000

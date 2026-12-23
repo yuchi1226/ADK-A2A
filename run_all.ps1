@@ -24,7 +24,7 @@ function Start-Svc($module, $port) {
 }
 
 Start-Svc "billing_agent.agent" 8001
-Start-Svc "order_agent.agent" 8002
+Start-Svc "appointment_agent.agent" 8002
 Start-Svc "tech_support_agent.agent" 8003
 Start-Sleep -Seconds 3
 Start-Svc "coordinator_agent.agent" 8000
