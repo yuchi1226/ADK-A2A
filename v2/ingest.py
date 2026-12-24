@@ -8,6 +8,7 @@ import sys
 
 from dotenv import load_dotenv
 
+from cache import version
 from rag import pdf, store
 
 load_dotenv()
@@ -23,6 +24,8 @@ for domain in sys.argv[1:] or ["privacy", "security", "compliance"]:
         continue
     chunks = [c for f in files for c in pdf.chunk_pdf(f)]
     articles = len({c["article"] for c in chunks if c["article"]})
+    version.drop_manifest(domain)  # 重建期間停用該領域快取
     n = store.rebuild(domain, chunks)
+    version.write_manifest(domain, chunks)  # 供快取判斷知識庫是否已更新
     print(f"[{domain}] {len(files)} 份 PDF、{n} 個段落、偵測到 {articles} 個條號")
 sys.exit(1 if failed else 0)

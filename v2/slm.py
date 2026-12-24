@@ -6,6 +6,7 @@ import yaml
 from google.adk.agents import Agent
 from google.adk.models.lite_llm import LiteLlm
 
+from cache.hook import attach_cache
 from rag.tools import SOURCES_KEY, build_tools
 
 ROOT = Path(__file__).resolve().parent
@@ -50,7 +51,7 @@ def build_agent(name: str, business_tools: list) -> Agent:
     m, kb = cfg["model"], cfg["knowledge"]
     # 環境變數可暫時覆寫模型，例如 ORDER_MODEL=ollama_chat/qwen2.5:7b
     model_id = os.getenv(f"{name.upper()}_MODEL", f"ollama_chat/{m['name']}")
-    return Agent(
+    agent = Agent(
         name=cfg["agent_name"],
         model=LiteLlm(model=model_id, **m["params"]),
         description=cfg["description"],
@@ -58,3 +59,5 @@ def build_agent(name: str, business_tools: list) -> Agent:
         tools=business_tools + build_tools(kb["domain"], kb["label"], kb["top_k"], kb["min_score"]),
         after_model_callback=make_guard(cfg["required_headings"]),
     )
+    # 快取掛在原有輸出檢查外層：命中就不呼叫模型，未命中照原流程（見 cache/hook.py）
+    return attach_cache(agent, name, cfg, model_id)

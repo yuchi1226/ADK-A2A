@@ -51,6 +51,42 @@ python ingest.py          # 切塊、嵌入、寫入 Qdrant
 - 換過情境後，請刪除 `knowledge/` 內舊 PDF 與 `qdrant_data/`，再重跑 `python ingest.py`。
 - 小型模型可能漏用工具或格式走樣；程式會附上實際檢索出處，缺欄位時加註提醒，但無法保證內容正確。
 
+## 快取（精確 → 審核 Q&A → 語意）
+只加在三個專家 Agent；Coordinator 不快取。資料放在 `cache_data/`。
+
+**首次啟用**：先停止服務，重跑 `python ingest.py`（切條方式已修正，也會寫出知識庫版本；沒跑之前快取不會啟用）。
+
+| `CACHE_MODE` | 行為 |
+|---|---|
+| `shadow`（預設） | 照常呼叫模型，只記錄「本來會命中什麼」 |
+| `on` | 命中就直接回覆，不呼叫專家模型 |
+| `off` | 停用 |
+
+未命中時，知識題由程式先檢索再交給模型，答案因此有依據、可存入快取（`log.jsonl` 的 `retrieved` 會記錄檢索毫秒數）。Coordinator 對知識題會傳送使用者原句。修改 `.env` 後需重啟服務。
+
+其他設定：`CACHE_SEMANTIC_THRESHOLD`（0.93；設 1.01 等於停用自動語意快取）、`CACHE_QA_THRESHOLD`（0.90）、`CACHE_TTL_DAYS`（30）、`CACHE_DIR`。兩個門檻是起始值，尚未用實際 BGE-M3 校準。
+
+**不快取**：含編號或個資、緊急症狀、時間詞、依賴前文的追問；呼叫過查費用／查掛號工具；工具失敗或查無資料；回覆缺欄位。
+**語意命中要連過**：相似度門檻、細節欄位一致（數字、條號、否定、對象、動作、條件）、檢索第一名條文在原答案依據內。沒有條文依據的自動快取只做精確比對。
+**失效**：知識庫、PDF、YAML、模型、`slm.py`、`rag/tools.py` 或該 Agent 的 `agent.py` 改變，或超過有效期限。
+
+**Q&A**（`cache_data/qa/<領域>.yaml`）：附的內容是依條文起草的草稿，**核可前不會使用**。請對照原文後執行：
+```bash
+python -m cache.cli qa-check
+python -m cache.cli qa-approve compliance law-70-retention 您的名字
+```
+條文改版後該筆自動停用；重新確認答案後執行 `qa-hash` 再核可。自行新增的項目也用 `qa-hash` 填雜湊。
+
+**看影子紀錄與調門檻**：`cache_data/log.jsonl`（含問句原文，請控管存取）。
+```bash
+python -m cache.cli stats
+python -m cache.cli show            # 列出自動快取 ID；加上 ID 顯示完整內容
+python -m cache.cli compare "病歷要保存多久？" "病歷要銷毀多久？"
+python -m cache.cli clear          # 清空自動快取
+python -m pytest tests             # 陷阱題測試（需 pip install pytest）
+```
+**限制**：細節比對靠詞表（`cache/guard.py`），詞表外的差異可能漏掉，請從影子紀錄補詞。Coordinator 可能省略專家回覆中的「快取回覆」標示。
+
 ## 安裝與啟動
 ```bash
 python -m venv .venv && source .venv/bin/activate

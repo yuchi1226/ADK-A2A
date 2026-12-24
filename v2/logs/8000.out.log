@@ -1,0 +1,6 @@
+INFO:     127.0.0.1:64231 - "GET /.well-known/agent-card.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:64231 - "POST / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60605 - "GET /.well-known/agent-card.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:60605 - "POST / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59178 - "GET /.well-known/agent-card.json HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59178 - "POST / HTTP/1.1" 200 OK

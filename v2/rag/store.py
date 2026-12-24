@@ -14,11 +14,12 @@ from qdrant_client import QdrantClient, models
 ROOT = Path(__file__).resolve().parent.parent
 EMBED_MODEL = os.getenv("EMBED_MODEL", "bge-m3")
 DIM = 1024  # BGE-M3 稠密向量維度
+_HTTP = httpx.Client(timeout=600)  # 重複使用連線，省去每次建立 client 的時間
 
 
 def embed(texts: list[str]) -> list[list[float]]:
     base = os.getenv("OLLAMA_API_BASE", "http://localhost:11434").rstrip("/")
-    r = httpx.post(f"{base}/api/embed", json={"model": EMBED_MODEL, "input": texts}, timeout=600)
+    r = _HTTP.post(f"{base}/api/embed", json={"model": EMBED_MODEL, "input": texts})
     r.raise_for_status()
     return r.json()["embeddings"]
 

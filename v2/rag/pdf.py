@@ -4,7 +4,9 @@ from pathlib import Path
 
 from pypdf import PdfReader
 
-_NUM = r"[0-9一二三四五六七八九十百零〇]+"
+_DIGIT = r"[0-9一二三四五六七八九十百零〇]"
+# 有些 PDF 會寫成「第 十 一 條」，數字之間允許空白
+_NUM = rf"{_DIGIT}(?:[ \t]*{_DIGIT})*"
 # 只認「位於行首」的條號，避免把內文引用（依第十二條規定）當成新條文
 ARTICLE_RE = re.compile(
     rf"^[ \t\u3000]*(第[ \t]*{_NUM}(?:-{_NUM})?[ \t]*條(?:之{_NUM})?)(?=[ \t\u3000]|$)", re.M
@@ -39,7 +41,8 @@ def chunk_pdf(path: Path, size: int = 600, overlap: int = 100) -> list[dict]:
         pos = begin
         while pos < end:
             piece = text[pos:min(pos + size, end)].strip()
-            if len(piece) >= 20:
+            # 有條號的短條文（例如「本法自公布日施行」）也要保留
+            if len(piece) >= 20 or (article and pos == begin):
                 page = sum(1 for s in starts if s <= pos)
                 chunks.append({"file": path.name, "page": page, "article": article, "text": piece})
             if pos + size >= end:
