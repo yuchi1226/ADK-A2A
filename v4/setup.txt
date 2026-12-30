@@ -1,0 +1,14 @@
+cd adk-a2a-demo
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+pip install mcp
+pip install "google-adk[extensions]"
+python -c "from google.adk.models.lite_llm import LiteLlm; print('LiteLlm OK')"
+ollama pull bge-m3
+python build_slm.py
+python download_pdfs.py
+python ingest.py
+Set-ExecutionPolicy -Scope Process Bypass
+.\stop_all.ps1
+.\run_all.ps1
+python client.py

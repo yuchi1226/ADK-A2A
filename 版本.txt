@@ -1,4 +1,7 @@
 01-訂單、帳單、技術支援
 02-資安、隱私、合規
-03-CBT、DBT、SUDS
-04-CBT、DBT、認知扭曲、核心信念、蘇格拉底對話、理性情緒治療法REBT
+03-(CBT、DBT、SUDS)
+04-(CBT、DBT、認知扭曲、核心信念、蘇格拉底對話、理性情緒治療法REBT)
+05-(切換模型、UIUX)
+06-valence、arousal、蘇格拉底問答(正面的時候用；CBT更理性一點的時候用)、4 agentor route monitor
+07-畫架構圖、關係圖、例句
